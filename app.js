@@ -621,9 +621,9 @@ function selectCluster(id, scroll = true) {
 function clearDetail() {
   state.selectedId = null;
 
-  $('detailTitle').textContent = 'Get to know a spot';
+  $('detailTitle').textContent = 'Examine a Location';
   $('detailTitle').className = '';
-  $('detailSubtitle').textContent = 'Choose a dot on the map or a spot from the list to see its story over time.';
+  $('detailSubtitle').textContent = 'Choose a dot on the map or a spot from the list to see its trend over time.';
   $('detailContent').innerHTML = '';
 }
 
