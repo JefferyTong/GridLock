@@ -253,7 +253,7 @@ async function fetchCategory(key, start, end, maxRows) {
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
 
   const endExclusive = `${nextDay.toISOString().slice(0, 10)}T00:00:00`;
-  const escapedType = type.replace(/'/g, "''');
+  const escapedType = type.replace(/'/g, "''");
 
   const where = `sr_type = '${escapedType}' AND created_date >= '${start}T00:00:00' AND created_date < '${endExclusive}' AND latitude IS NOT NULL AND longitude IS NOT NULL`;
 
@@ -442,7 +442,7 @@ function renderMap(clusters) {
       ? Math.max(4, Math.min(15, 4 + Math.sqrt(value) * 1.1))
       : metric === 'anomaly'
         ? Math.max(4, Math.min(15, 4 + value * 2.2))
-        : Math.max(4, Math.min(15, 4 + value / 10);
+        : Math.max(4, Math.min(15, 4 + value / 10));
 
     const marker = L.circleMarker([cluster.lat, cluster.lon], {
       radius,
