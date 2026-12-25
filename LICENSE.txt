@@ -1,0 +1,1 @@
+This project code is provided for educational and research use. The Chicago 311 data, map tiles, fonts, and third-party libraries remain subject to their respective source terms and licenses.
