@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#c4e6f7" />
+  <meta name="description" content="See where Chicago neighbors keep reporting potholes, dark streetlights, graffiti and rats, all on one map." />
+  <title>GridLock: where Chicago neighbors keep speaking up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">GridLock</a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="#atlas">Map</a>
+      <a href="#methodology">How it works</a>
+      <a href="https://data.cityofchicago.org/Service-Requests/311-Service-Requests/v6vf-nfxy" target="_blank" rel="noreferrer">City data</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <h1>Where Chicago neighbors keep speaking up</h1>
+          <p>Every 311 report is someone looking out for their block. GridLock puts reports about potholes, dark streetlights, graffiti and rats on one map, so you can see which spots come up again and again.</p>
+        </div>
+        <svg class="hero-sign" viewBox="0 0 360 250" role="img" aria-label="Street signs at the corner of State and Madison in Chicago">
+          <circle cx="232" cy="112" r="88" fill="#ffd34d" />
+          <rect x="174" y="28" width="12" height="222" rx="3" fill="#5d7487" />
+          <g class="sign-text">
+            <rect x="28" y="46" width="304" height="62" rx="8" fill="#00694a" />
+            <rect x="33" y="51" width="294" height="52" rx="5" fill="none" stroke="#fff" stroke-width="2.5" />
+            <text x="180" y="89" text-anchor="middle">W Madison St</text>
+            <rect x="58" y="122" width="244" height="62" rx="8" fill="#00694a" />
+            <rect x="63" y="127" width="234" height="52" rx="5" fill="none" stroke="#fff" stroke-width="2.5" />
+            <text x="180" y="165" text-anchor="middle">N State St</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="workspace" id="atlas">
+      <aside class="filters-panel" aria-label="Choose what to look at">
+        <div class="panel-heading">
+          <h2>Choose what to see</h2>
+          <button id="resetFilters" class="text-button" type="button">Reset</button>
+        </div>
+
+        <fieldset class="filter-section">
+          <legend>Kinds of reports <span class="tiny-count" id="selectedCount">4 selected</span></legend>
+          <label class="category-option"><input type="checkbox" value="pothole" checked /><span class="category-swatch pothole"></span>Potholes</label>
+          <label class="category-option"><input type="checkbox" value="streetlight" checked /><span class="category-swatch streetlight"></span>Streetlights out</label>
+          <label class="category-option"><input type="checkbox" value="graffiti" checked /><span class="category-swatch graffiti"></span>Graffiti</label>
+          <label class="category-option"><input type="checkbox" value="rodent" checked /><span class="category-swatch rodent"></span>Rats and rodents</label>
+        </fieldset>
+
+        <fieldset class="filter-section">
+          <legend>Dates</legend>
+          <div class="quick-dates">
+            <button type="button" data-range="365">Past year</button>
+            <button type="button" data-range="1095">3 years</button>
+            <button type="button" data-range="all" class="active">Since 2021</button>
+          </div>
+          <div class="date-grid">
+            <label>From<input id="startDate" type="date" value="2021-01-01" /></label>
+            <label>To<input id="endDate" type="date" /></label>
+          </div>
+        </fieldset>
+
+        <button id="loadData" class="primary-button" type="button">Show the reports</button>
+        <p class="field-help">Reports come straight from the City of Chicago’s public data. No account needed.</p>
+
+        <details class="more-options">
+          <summary>More options</summary>
+
+          <div class="option">
+            <div class="range-heading"><label for="radius">Group reports within</label><strong id="radiusValue">40 m</strong></div>
+            <input id="radius" class="range-input" type="range" min="15" max="100" step="5" value="40" />
+            <p class="field-help">Reports this close to the first one at a spot count as the same spot.</p>
+          </div>
+
+          <div class="option">
+            <div class="range-heading"><label for="episodeGap">Start a new wave after</label><strong id="gapValue">60 days</strong></div>
+            <input id="episodeGap" class="range-input" type="range" min="15" max="180" step="5" value="60" />
+            <p class="field-help">If a spot goes quiet for longer than this, the next report starts a new wave.</p>
+          </div>
+
+          <div class="option">
+            <label class="toggle-row"><input id="recurringOnly" type="checkbox" />Only show spots with 2 or more waves</label>
+            <label class="toggle-row"><input id="excludeDuplicates" type="checkbox" checked />Leave out reports the City marked as duplicates</label>
+          </div>
+
+          <div class="option limit-section">
+            <label for="recordLimit">Reports to load for each kind</label>
+            <select id="recordLimit">
+              <option value="2500">Newest 2,500</option>
+              <option value="5000">Newest 5,000</option>
+              <option value="10000" selected>Newest 10,000</option>
+              <option value="20000">Newest 20,000</option>
+            </select>
+            <p class="field-help">Smaller numbers load faster. If there are more reports than this, you’ll see the newest ones, not all of them.</p>
+          </div>
+        </details>
+      </aside>
+
+      <div class="main-content">
+        <div class="status-row">
+          <div id="statusMessage" class="status-message" role="status">Pick what you’re curious about, then choose “Show the reports.”</div>
+          <div id="dataTimestamp" class="data-timestamp"></div>
+        </div>
+        <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+        <dl class="stats" id="stats" aria-label="Summary of the reports shown" hidden>
+          <div><dt>Reports</dt><dd id="metricRequests">0</dd></div>
+          <div><dt>Spots on the map</dt><dd id="metricLocations">0</dd></div>
+          <div><dt>Spots with repeat waves</dt><dd id="metricRecurring">0</dd></div>
+          <div><dt>Reports after an earlier one closed</dt><dd id="metricAfterClose">0</dd></div>
+          <div><dt>Spots that stand out</dt><dd id="metricAnomalies">0</dd></div>
+          <div><dt>Median time to close</dt><dd id="metricClosure">–</dd></div>
+        </dl>
+
+        <div class="visual-grid">
+          <section class="map-section" aria-labelledby="mapTitle">
+            <div class="section-heading">
+              <h2 id="mapTitle">The map</h2>
+              <div class="map-toolbar">
+                <label for="mapMetric">Bigger dots mean</label>
+                <select id="mapMetric">
+                  <option value="persistence">higher repeat score</option>
+                  <option value="reports">more reports</option>
+                  <option value="afterClosure">more reports after closing</option>
+                  <option value="anomaly">stands out more</option>
+                </select>
+              </div>
+            </div>
+            <div id="map" aria-label="Map of Chicago showing spots with 311 reports"></div>
+            <div class="map-legend">
+              <span><i class="legend-dot pothole"></i>Potholes</span><span><i class="legend-dot streetlight"></i>Streetlights</span><span><i class="legend-dot graffiti"></i>Graffiti</span><span><i class="legend-dot rodent"></i>Rodents</span><span><i class="legend-dot standout"></i>Dark ring: stands out</span>
+              <span class="map-actions"><span id="mapCount"></span><button id="fitMap" class="text-button" type="button">Show all spots</button></span>
+            </div>
+          </section>
+
+          <section class="rank-section" aria-labelledby="rankTitle">
+            <div class="section-heading"><h2 id="rankTitle">Spots worth a look</h2></div>
+            <label class="rank-control" for="rankMode">Sort by
+              <select id="rankMode">
+                <option value="persistence">repeat score</option>
+                <option value="anomaly">what stands out</option>
+                <option value="afterClosure">reports after closing</option>
+                <option value="episodes">number of waves</option>
+                <option value="reports">number of reports</option>
+              </select>
+            </label>
+            <div id="topLocations" class="location-list"><div class="empty-state">Once the reports load, the spots that come up most will be listed here.</div></div>
+          </section>
+        </div>
+
+        <section class="detail-section" id="detailCard">
+          <h2 id="detailTitle">Get to know a spot</h2>
+          <p id="detailSubtitle">Choose a dot on the map or a spot from the list to see its story over time.</p>
+          <div id="detailContent" class="detail-content"></div>
+        </section>
+
+        <div id="warningBanner" class="warning-banner" role="status" hidden></div>
+
+        <section class="method" id="methodology">
+          <h2>How it works</h2>
+          <div class="method-copy">
+            <p>When several people report the same kind of problem close together, GridLock treats those reports as one spot. If a spot goes quiet for a while and then someone reports it again, that starts a new wave. Spots with several waves are the ones neighbors keep coming back to.</p>
+            <p>The <strong>repeat score</strong> runs from 0 to 100. It goes up when a spot has more waves, more active months, a longer history, and more reports after an earlier one was closed. It’s an experimental score designed to help sort the list, not an official rating. A spot <strong>stands out</strong> when its score is well above similar spots nearby, or across the city when there aren’t enough nearby to compare.</p>
+            <p>There’s a limit to what reports can tell you. Two reports in the same spot might be about two different things, and a new report after a closed one doesn’t mean the first repair failed. Some blocks also report more than others. Think of the map as a good place to start asking questions.</p>
+          </div>
+          <p class="method-sources">Explore the data yourself: <a href="https://data.cityofchicago.org/Service-Requests/311-Service-Requests/v6vf-nfxy" target="_blank" rel="noreferrer">Chicago 311 service requests</a> and <a href="https://data.cityofchicago.org/Service-Requests/311-Service-Requests-Pot-Holes-Reported-No-Duplica/bp3e-nw4d" target="_blank" rel="noreferrer">the City’s notes on pothole reports</a>.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><p>GridLock is an independent project and isn’t run by the City of Chicago. To report something on your block, call 311 or visit <a href="https://311.chicago.gov" target="_blank" rel="noreferrer">311.chicago.gov</a>.</p></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
