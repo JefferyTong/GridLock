@@ -1,5 +1,5 @@
 # GridLock
-GridLock is a site that shows where Chicago residents continuously report the same kind of issues. Referencing this City of Chicago Office of the Inspector General [report]([url](https://igchicago.org/2026/02/26/oig-finds-lack-of-clarity-transparency-in-the-311-request-process/)), I took issues from the audit of the 311 service to "fill in the gaps" and reveal recurring problems, which aren't revealed by the typical methods that track 311 requests.
+GridLock is a site that shows where Chicago residents continuously report the same kind of issues. Referencing this City of Chicago Office of the Inspector General [report]([url](https://igchicago.org/2026/02/26/oig-finds-lack-of-clarity-transparency-in-the-311-request-process/)), I took issues from the audit of the 311 service to "fill in the gaps" and reveal recurring problems, which aren't displayed in the typical methods that track 311 requests.
 
 GridLock covers potholes, faulty streetlights, graffiti, and rodent reports. Instead of following one request at a time, GridLock examines the location: how often people have reported a spot, over how long of a duration, and whether reports reappear after an earlier one was closed. 
 
