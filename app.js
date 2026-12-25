@@ -1,7 +1,7 @@
 import { CATEGORIES, normalizeRecords, analyzeRecords, formatNumber } from './analysis.js';
 
 const API = 'https://data.cityofchicago.org/resource/v6vf-nfxy.json';
-const CARTO_BASEMAP_KEY = 'cb1_5v41_1_00d28f2ed6da5ef64dd010ae';
+const CARTO_BASEMAP_KEY = 'cb1_5v41_2_13761c879859460519a96d15';
 const CITY_CENTER = [41.8781, -87.6298];
 const $ = id => document.getElementById(id);
 const state = {
