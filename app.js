@@ -43,12 +43,26 @@ function setWarning(message) { $('warningBanner').hidden = !message; $('warningB
 function updateSelectedCount() { $('selectedCount').textContent = `${selectedCategories().length} selected`; }
 
 function initMap() {
-  if (!window.L) { setError('The map library did not load. Check your connection and reload.'); return; }
-  state.map = L.map('map', { zoomControl: true, scrollWheelZoom: true }).setView(CITY_CENTER, 11);
-  L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/positron/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_BASEMAP_KEY)}`, {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    maxNativeZoom: 18, maxZoom: 20
-  }).addTo(state.map);
+  if (!window.L) {
+    setError('The map library did not load. Check your connection and reload.');
+    return;
+  }
+
+  state.map = L.map('map', {
+    zoomControl: true,
+    scrollWheelZoom: true
+  }).setView(CITY_CENTER, 11);
+
+  L.tileLayer(
+    `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_BASEMAP_KEY)}`,
+    {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      maxNativeZoom: 18,
+      maxZoom: 20
+    }
+  ).addTo(state.map);
+
   state.markerLayer = L.layerGroup().addTo(state.map);
 }
 
